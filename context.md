@@ -1,4 +1,4 @@
-# Mutanda Foundation Website – Project Context
+# Mutanda Foundation Website – Project Context and Rules
 
 ## 1. Purpose
 
@@ -7,22 +7,47 @@ This repository contains the public website for **Mutanda Foundation – Uganda*
 Repository:
 
 - Owner: `Pasitechnologies`
-- Repository: `mutandafoundation`
+- Name: `mutandafoundation`
 - Description: `Empowering youths`
 - Default branch: `main`
 
-The website must communicate the foundation's mission, programmes, community impact, and ways to get involved while remaining accurate, accessible, fast, and easy to maintain.
+This context file defines mandatory implementation conventions for contributors and coding agents. `spec.md` contains the project requirements. In a conflict, stop and ask the maintainer rather than guessing or silently changing scope.
 
-The source-of-truth requirements are:
+## 2. MVP Principle
 
-1. `spec.md`
-2. `MUTANDA_FOUNDATION_HOMEPAGE_AND_ABOUT_US_CONTENT.pdf`
-3. `MUTANDA_FOUNDATION_WEBSITE_DEVELOPER_BRIEF.pdf`
-4. The approved brand assets in the repository
+Build the smallest useful, secure, maintainable product that solves the requested problem.
 
-This file defines mandatory implementation conventions. In a conflict, stop and ask the project maintainer rather than inventing information or silently changing architecture.
+This is an **MVP**, not a complex product. Prefer a compact public website and a small, protected Supabase-backed admin area over a custom CMS, dashboard, page builder, or extensive management platform.
 
-## 2. Confirmed Technology Stack
+### MVP includes
+
+- Public website pages
+- Supabase authentication for invited staff
+- Basic admin CRUD for approved content
+- Image uploads, including homepage hero/background images
+- Leadership and governance management
+- Projects and activities management
+- News and updates management
+- Reports and publications management
+- Contact form and basic enquiry handling
+
+### MVP excludes
+
+- Public user accounts or public registration
+- Public commenting or social feeds
+- Newsletter campaigns
+- Donations or payment processing
+- Event booking systems
+- Membership systems
+- Complex approval and editorial workflows
+- Page builders or drag-and-drop editors
+- Custom analytics platforms
+- General-purpose custom CMS features
+- Standalone application backend servers
+
+Do not add these features unless a change request is separately approved.
+
+## 3. Confirmed Technology
 
 ### Frontend
 
@@ -31,434 +56,471 @@ This file defines mandatory implementation conventions. In a conflict, stop and 
 - TypeScript
 - Tailwind CSS
 - Server Components by default
-- Client Components only for browser interactivity
-- Next.js built-in image optimisation
-- Mobile-first responsive implementation
-- Semantic, accessible HTML
-
-Do not substitute another frontend framework or styling system without maintainer approval.
+- Client Components only for browser interaction
+- Next.js image optimisation
+- Static rendering or caching wherever practical
+- Mobile-first responsive layouts
 
 ### Backend
 
-- No standalone server application
-- Next.js Route Handlers for server-side operations
+- Next.js Route Handlers for server operations
 - Vercel serverless hosting
-- Supabase Postgres for persistent data
-- Server-side Supabase and provider clients only
-- Transactional email provider for form delivery
-- Hosted or approved third-party payment provider if donations are approved
+- Supabase Auth for staff authentication
+- Supabase Postgres for application data
+- Supabase Storage for images and documents
+- A transactional email provider only for the contact form or another explicitly approved form
 
-## 3. Deployment and Environments
+Do not create a separate Express, Fastify, Django, or other always-on backend for the MVP.
 
-- Source control: GitHub
-- Hosting: Vercel
-- Pull requests generate preview deployments
-- The `main` branch is the production branch
-- Never commit credentials
-- Local development secrets belong in `.env.local`
-- Deployment secrets belong in Vercel environment variables
-- Separate development, preview, and production environment configuration when feasible
+### Database
 
-## 4. Mandatory Repository Rules
+Supabase Postgres is the default database and storage provider.
 
-### Do
+Use it only for features that need persistent or editable data. Static information may remain in repository-managed content if an admin workflow is not required.
 
-- Work in a feature branch based on `main`
-- Open a reviewable pull request
-- Use small, focused commits
-- Add or update tests with behaviour changes
-- Run all quality checks before requesting a merge
-- Include mobile and desktop screenshots for visual changes
-- Use approved, verified project copy
-- Update documentation after architecture or environment changes
-- Follow accessibility and security requirements
+## 4. Hosting and Environments
 
-### Do Not
+- GitHub stores source code and migrations.
+- Vercel deploys pull requests as previews and `main` as production.
+- Local development secrets use `.env.local`.
+- Vercel environment variables store deployment secrets.
+- Never commit `.env.local` or real credentials.
+- `.env.example` may contain names and placeholders only.
+- Supabase development and production environments should be separate where practical.
 
-- Commit or push directly to `main`
-- Merge failing or untested pull requests
-- Use inline styles
-- Manipulate application DOM directly with `document`, `innerHTML`, or equivalent APIs
-- Use `any` in TypeScript
-- Hardcode secrets or private credentials
-- Store personal form submissions in browser local storage
-- Expose database service-role credentials to the browser
-- Implement custom card-data collection or payment processing
-- Invent programme descriptions, statistics, contacts, history, or leadership information
-- Add a CMS without explicit approval
-- Add a separate backend framework or server unless requirements change
-- Introduce an unsupported dependency for trivial functionality
-- Use unofficial, stretched, recoloured, or reconstructed logo artwork
-- Add unapproved analytics, trackers, cookies, or third-party scripts
-- Disable lint, type checking, tests, or accessibility checks to force a merge
-- Commit generated builds, credentials, personal data exports, or debug output
+## 5. Roles and Authorisation
 
-## 5. Brand Rules
+### Public visitor
 
-The supplied identity uses navy, gold, Uganda-inspired red, yellow, green, black, and white visual language.
+- Views published content
+- Downloads published reports and publications
+- Submits the contact form
+- Cannot access admin routes or unpublished content
 
-- Primary colours: navy and gold
-- White and neutral tones must preserve accessible contrast
-- Use gold primarily for accents and emphasis
-- Do not use gold text on white or low-contrast backgrounds
-- Do not rely on colour alone to communicate state or meaning
-- Use the official supplied logo artwork only
-- Preserve the emblem and tagline proportions
-- Do not redesign or recreate the logo with text or CSS
-- Do not stretch or add visual effects to the official asset
-- Confirm final brand values against any approved design guide before implementation
+### Editor
 
-The known displayed tagline is:
+- Signs in through Supabase Auth
+- Creates and edits approved content types
+- Uploads media
+- Publishes or unpublishes content
+- Cannot manage staff roles or system settings
 
-> Empowered Youth, Prosperous Communities, A Greater Uganda.
+### Admin
 
-## 6. Information Architecture
+- Can perform all editor actions
+- Manages site settings and admin/editor access
+- Cannot create public user accounts
 
-The initial website should use this navigation structure unless the maintainer approves changes:
+Staff accounts must be invited or provisioned; public sign-up must be disabled.
+
+UI hiding is not authorization. All admin reads and mutations must be protected in Route Handlers or server-side code and in Supabase Row Level Security policies.
+
+## 6. Public Information Architecture
+
+Initial public routes:
 
 - `/` — Home
-- `/about` — About Us
-- `/programmes` — Programs
-- `/get-involved` — Get Involved
+- `/about` — About, leadership, and governance
+- `/projects` — Projects and activities
+- `/news` — News and updates
+- `/resources` — Reports and publications
 - `/contact` — Contact
 
-Optional routes may be added only after approval:
+Optional routes may be added only through an approved requirements change.
 
-- `/impact`
-- `/news`
-- `/gallery`
-- `/donate`
-- `/downloads`
-
-Use hyphenated URL segments and keep slugs stable.
-
-## 7. Page Responsibilities
+## 7. Public Pages
 
 ### Home
 
-- Header and primary navigation
-- Hero and approved foundation tagline
-- Mission and introduction
-- Verified programme focus areas
-- Credibility or impact content only with approved evidence
-- Clear call to action
-- Footer
+- Public navigation and footer
+- Hero with approved heading and configurable background image
+- Short mission overview
+- Selected published projects or activities
+- Recent published news
+- Optional published report
+- Clear, verified calls to action
+
+The homepage hero must support simple admin editing:
+
+- Heading
+- Supporting text
+- Optional CTA text and URL
+- Selected background media asset
+- Alt/accessibility text
+- Optional focal position
+- Preview in the admin before saving
 
 ### About
 
-- Foundation history and establishment context
+- Approved history and establishment context
 - Vision
 - Mission
-- Core values
-- Programme summary
-- Leadership/team content only when approved assets and biographies exist
+- Values
+- Published leadership/governance records
+- Approved biography and portrait data
 
-### Programs
+Do not fabricate biographies, qualifications, or appointments.
 
-Present approved programmes consistently. Focus-area terminology visible in the supplied logo may include:
+### Projects and Activities
 
-- Education
-- Health
-- Youth Empowerment
-- Economic Development
-- Community Development
-- Environmental Conservation
+- Published projects or activities only
+- Title
+- Summary
+- Optional description
+- Optional image
+- Optional location and dates
+- Project or activity status only if it is based on approved data
 
-These names are design indicators, not a licence to invent additional programme details.
+Use one `projects` content model for both projects and activities. Do not create separate complex modules unless the maintainer approves one.
 
-### Get Involved
+### News and Updates
 
-May include:
+- Published posts, newest first
+- Detail route
+- Title, slug, summary, body, cover image, publication date
+- Basic publish/unpublish/archive controls
 
-- Volunteer opportunities
-- Partnerships
-- Approved donation instructions
-- Application or enquiry process
+### Reports and Publications
+
+- Published reports only
+- Title
+- Description
+- Category
+- Publication date
+- Optional cover image
+- Downloadable document
+- Accessible link text and file information
 
 ### Contact
 
-Must use verified details:
-
-- Email
-- Phone number
-- Physical or mailing address
-- Real social links
+- Approved contact details
 - Working contact form
-- Optional approved map embed
+- Clear success and failure feedback
+- Privacy acknowledgement if required
 
-Do not publish personal mobile numbers or addresses unless explicitly approved.
+## 8. Admin MVP Requirements
 
-## 8. Content Management
+The protected admin area must be small and practical.
 
-Repository-managed content is the confirmed content strategy.
+### Admin routes
 
-- Use MDX or typed TypeScript content modules.
-- Do not add a CMS such as Sanity or Contentful.
-- Keep public copy in `content/` or a clearly named equivalent folder.
-- Store approved images in `public/images/`.
-- Use descriptive filenames.
-- Treat PDF files as source/reference documents unless publishing is explicitly requested.
-- Add an exported or reviewed copy whenever substantive public copy is changed.
-- Pull requests must identify any public-facing copy changes.
+- `/admin` — overview and section links
+- `/admin/media` — image/document uploads
+- `/admin/leadership` — leadership and governance records
+- `/admin/projects` — projects and activities
+- `/admin/news` — news and updates
+- `/admin/resources` — reports and publications
+- `/admin/settings` — simple homepage hero settings
 
-## 9. Folder Structure
+### Shared admin behaviour
 
-```text
-.
-├── app/
-│   ├── layout.tsx
-│   ├── page.tsx
-│   ├── globals.css
-│   ├── about/
-│   │   └── page.tsx
-│   ├── programmes/
-│   │   └── page.tsx
-│   ├── get-involved/
-│   │   └── page.tsx
-│   ├── contact/
-│   │   └── page.tsx
-│   └── api/
-│       └── contact/
-│           └── route.ts
-├── components/
-│   ├── layout/
-│   ├── sections/
-│   ├── ui/
-│   └── forms/
-├── content/
-│   ├── site.ts
-│   ├── about.ts
-│   └── programmes.ts
-├── lib/
-│   ├── supabase/
-│   ├── email/
-│   ├── validation/
-│   ├── constants/
-│   └── utils/
-├── public/
-│   ├── images/
-│   │   └── brand/
-│   └── favicon/
-├── supabase/
-│   └── migrations/
-├── tests/
-│   ├── unit/
-│   ├── components/
-│   └── e2e/
-├── .env.example
-├── .env.local.example
-├── .gitignore
-├── next.config.ts
-├── package.json
-├── spec.md
-├── context.md
-└── tsconfig.json
-```
+Every content section should have:
 
-Folder conventions:
+- A list/table view
+- Add/create action
+- Edit action
+- Publish/unpublish control
+- Archive/remove action where appropriate
+- Confirmation before destructive actions
+- Clear save, loading, validation, and error states
 
-- `app/` contains routes and route metadata.
-- `components/layout/` contains navigation, footer, and page-shell components.
-- `components/sections/` contains reusable page sections.
-- `components/ui/` contains small reusable components.
-- `components/forms/` contains form components.
-- `content/` contains repository-managed public content.
-- `lib/` contains validation, providers, utilities, and infrastructure code.
-- `public/` contains static assets only.
-- `tests/` mirrors tested application areas.
+Use simple server-generated or React forms. Do not build a page builder or visual website editor.
 
-## 10. Coding Conventions
+## 9. Image and Media Management
 
-- TypeScript `strict` mode is enabled.
-- The `any` type is prohibited.
-- Use PascalCase for React components.
-- Use camelCase for variables, functions, and object properties.
-- Use kebab-case for routes and static-file names.
-- Use `UPPER_SNAKE_CASE` for environment variables.
-- Use `@/` import aliases.
-- Server components remain server components unless interactivity requires `'use client'`.
-- Route handlers must stay thin and delegate reusable logic to `lib/`.
-- No inline style objects or inline `style` attributes.
-- Use Tailwind classes or CSS modules for genuine exceptions.
-- Keep components focused and independently reusable.
-- Avoid direct DOM manipulation for normal application behavior.
-- Prefer native HTML elements and browser APIs.
+### Requirements
 
-## 11. Styling Rules
+- Staff can upload images and documents.
+- Staff can replace referenced assets.
+- Staff can remove assets that are no longer in use.
+- Staff can assign alt text to images.
+- Homepage hero background is selected from uploaded media.
+- Media metadata and storage paths remain in Supabase.
+- Binaries remain in Supabase Storage.
 
-- Tailwind CSS is mandatory for primary styling.
-- Tailwind class names should be readable and organised consistently.
-- Use project theme tokens for brand values.
-- Do not duplicate one-off utility combinations; extract repeated patterns into components.
-- Mobile-first breakpoints are required.
-- Respect `prefers-reduced-motion`.
-- Hide only non-essential visual elements for mobile layouts.
-- Do not use animations that interfere with reading or navigation.
-- Maintain visible keyboard focus styles.
-- Define global resets and typography in `globals.css` without bypassing Tailwind theming.
+### Constraints
 
-## 12. State Management
+- Server-side validate MIME type and file size.
+- Do not trust browser-only MIME type checks.
+- Use unique object names.
+- Do not overwrite unrelated objects.
+- Refuse private documents in public buckets.
+- Confirm before deleting an asset.
+- Prevent deletion of assets referenced by published content, or clearly report conflicts.
+- Images require meaningful alt text when informative; decorative images may use empty alt text.
+- Use Next.js image optimisation for supported public image formats.
+- Reject unsupported file types and oversize files.
 
-Do not install a global state library until a demonstrated need exists.
+Recommended initial limits, subject to approval:
 
-- Local component state: React state
-- Form state: React state or an approved form library
-- URL state: Next.js search parameters
-- Server data: Server Components or Route Handlers
-- Persistent data: Supabase
-- Never store secrets or private submissions in browser state
+- Images: 10 MB
+- PDF documents: 20 MB
+- Allowed images: JPEG, PNG, WebP
+- Allowed documents: PDF
 
-## 13. Database
+## 10. Mandatory MVP Database Schema
 
-Supabase Postgres is the confirmed persistent database provider.
+Use Supabase Postgres. Add migrations to `supabase/migrations/`.
 
-### Schema conventions
+All application tables should use:
 
-- Use `snake_case` for table and column names.
-- Use UUID primary keys where appropriate.
-- Store creation and update timestamps with `timestamptz`.
-- Define constraints and enum/check values in migrations.
-- Enable and test Row Level Security on every table.
-- Never expose the Supabase service-role key in client code.
-- Keep schemas managed by versioned Supabase migrations.
-- Do not use Supabase direct-browser writes for private submissions.
+- UUID primary keys where appropriate
+- `created_at` and `updated_at` timestamps
+- Explicit status or publication fields
+- Row Level Security
+- Server-side and database-level role checks
 
-### Contact inquiries
-
-Table: `contact_inquiries`
+### 10.1 `profiles`
 
 ```sql
-create table public.contact_inquiries (
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  role text not null check (role in ('admin', 'editor')),
+  display_name text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+```
+
+### 10.2 `media_assets`
+
+```sql
+create table public.media_assets (
+  id uuid primary key default gen_random_uuid(),
+  storage_path text not null unique,
+  bucket text not null,
+  kind text not null check (kind in ('image', 'document')),
+  original_filename text not null,
+  content_type text not null,
+  size_bytes bigint not null,
+  alt_text text,
+  created_by uuid references public.profiles(id),
+  created_at timestamptz not null default now()
+);
+```
+
+### 10.3 `site_settings`
+
+```sql
+create table public.site_settings (
+  key text primary key,
+  value jsonb not null,
+  updated_by uuid references public.profiles(id),
+  updated_at timestamptz not null default now()
+);
+```
+
+The initial key is `homepage_hero`. The JSON value must be validated server-side and may contain:
+
+- `heading`
+- `body`
+- `ctaLabel`
+- `ctaUrl`
+- `mediaAssetId`
+- `altText`
+- `focalPosition`
+
+Do not use this table as a generic page-builder or arbitrary code store.
+
+### 10.4 `leadership`
+
+```sql
+create table public.leadership (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  email text not null,
-  phone text,
-  subject text not null,
-  message text not null,
-  privacy_acknowledged boolean not null default false,
-  status text not null default 'new'
-    check (status in ('new', 'reviewed', 'closed')),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-```
-
-Rules:
-
-- Public users cannot read, update, or delete records.
-- Public access must not permit direct inserts.
-- Only the server-side service role or authorised staff workflow may read or update records.
-- All submissions pass through a server Route Handler.
-- Personal data must be retained only according to an approved retention policy.
-
-### Newsletter subscriptions
-
-Create this table only after newsletter functionality is approved:
-
-```sql
-create table public.newsletter_subscriptions (
-  id uuid primary key default gen_random_uuid(),
-  email text not null unique,
-  consent boolean not null default false,
-  status text not null default 'pending'
-    check (status in ('pending', 'confirmed', 'unsubscribed')),
-  confirmation_token_hash text,
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-```
-
-Never expose the token or subscription status to unauthorised users.
-
-### Approved editable programs
-
-Repository data is preferred until a CMS or admin interface is approved. If persisted in Supabase:
-
-```sql
-create table public.programs (
-  id uuid primary key default gen_random_uuid(),
-  slug text not null unique,
   title text not null,
-  summary text not null,
-  content text,
+  biography text,
+  image_asset_id uuid references public.media_assets(id) on delete set null,
+  display_order integer not null default 0,
   is_published boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 ```
 
-Rules:
+### 10.5 `projects`
 
-- Public read access should expose published rows only.
-- Writing requires authorised staff or server credentials.
-- Images and downloads must use approved storage policies.
-
-## 14. API and Route Handler Rules
-
-- Public mutation routes use `POST` under `/api/`.
-- Validate all input on the server.
-- Return consistent JSON structures.
-- Use appropriate HTTP status codes.
-- Never expose stack traces, SQL, credentials, or private records.
-- Apply rate limits to public write routes.
-- Use honeypot fields and provider-level spam controls where appropriate.
-- Retry external email operations only with idempotency protection.
-- Minimise request payloads and personal-data fields.
-
-Success shape:
-
-```json
-{
-  "ok": true,
-  "message": "Your enquiry was submitted successfully."
-}
+```sql
+create table public.projects (
+  id uuid primary key default gen_random_uuid(),
+  type text not null check (type in ('project', 'activity')),
+  title text not null,
+  slug text not null unique,
+  summary text not null,
+  body text,
+  location text,
+  start_date date,
+  end_date date,
+  image_asset_id uuid references public.media_assets(id) on delete set null,
+  is_published boolean not null default false,
+  published_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 ```
 
-Error shape:
+### 10.6 `news_posts`
 
-```json
-{
-  "ok": false,
-  "error": {
-    "code": "VALIDATION_ERROR",
-    "message": "Please check the highlighted fields."
-  }
-}
+```sql
+create table public.news_posts (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  slug text not null unique,
+  summary text not null,
+  body text not null,
+  cover_asset_id uuid references public.media_assets(id) on delete set null,
+  is_published boolean not null default false,
+  published_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 ```
 
-## 15. Contact Form
+### 10.7 `resources`
 
-Required fields:
+```sql
+create table public.resources (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  slug text not null unique,
+  description text,
+  category text,
+  publication_date date,
+  cover_asset_id uuid references public.media_assets(id) on delete set null,
+  document_asset_id uuid not null references public.media_assets(id),
+  is_published boolean not null default false,
+  published_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+```
 
+### 10.8 Contact inquiries
+
+For the MVP, send enquiries through the server route and optionally store an approved, privacy-compliant copy in Supabase.
+
+If stored, use `contact_inquiries` with public access denied and a defined retention/deletion process:
+
+- `id`
 - `name`
 - `email`
+- `phone`
 - `subject`
 - `message`
-- `privacyAcknowledged`
+- `privacy_acknowledged`
+- `status`
+- `created_at`
+- `updated_at`
 
-Optional:
+## 11. Supabase Storage and RLS
 
-- `phone`
+- Enable RLS on every application table.
+- Public users may read only published public content.
+- Public users may not read unpublished content, staff profiles, or private submissions.
+- Admin/editor users may create and update content and media metadata.
+- Only admins may manage staff roles or protected site settings.
+- Public media reads require published public references or public website assets.
+- Public buckets contain public display/download assets only.
+- Storage policies must require authenticated staff roles for writes and deletes.
+- Never provide a service-role key to browser code.
+- Server route handlers or Server Actions must verify session and profile role before privileged work.
 
-Rules:
+## 12. Contact Form
 
-- Visible labels
-- Server and client validation
+Fields:
+
+- Name
+- Email
+- Phone, optional
+- Subject
+- Message
+- Privacy acknowledgement if the approved policy requires it
+
+Server requirements:
+
+- Zod or equivalent server-side validation
 - Length limits
-- Email-format validation
-- Honeypot spam field
-- Throttling/rate limiting
-- Privacy acknowledgement only if required and approved
-- Double-submit prevention
-- Clear loading, success, and error states
-- No complete personal-data payload in logs
-- No unauthenticated browser database writes
+- Email format validation
+- Honeypot field
+- Rate limiting
+- Clear loading/success/error states
+- No local-storage or analytics values containing the message
+- Do not log complete form payloads
+- CSRF protection where cookies are used
 
-## 16. Environment Variables
+## 13. Security
 
-Maintain `.env.example` with names only.
+- HTTPS by default
+- Server-only secrets
+- Security headers for CSP, frame control, MIME sniffing, referrer, permissions, and HSTS
+- Sanitise or escape user/submitted content
+- Parameterised database operations
+- Server-side upload validation
+- Supabase Auth with public registration disabled
+- Public mutation endpoints protected by rate limiting
+- No private API routes exposed through client Supabase calls
+- No custom payment handling
+- Dependency and secret review before releases
 
-Confirmed categories:
+## 14. Accessibility
+
+Target WCAG 2.2 Level AA.
+
+- Skip link
+- Semantic HTML and landmarks
+- One clear h1 per page
+- Logical heading hierarchy
+- Visible keyboard focus
+- Keyboard-accessible navigation and admin forms
+- Labels and descriptions for fields
+- Accessible validation and status messages
+- Informative image alt text
+- Readable contrast over background photographs
+- Contrast overlay for hero image text
+- Reduced-motion support
+- Minimum 24×24 px targets; 44×44 px preferred for primary mobile controls
+- Mobile and desktop keyboard testing
+- Automated axe checks where practical
+
+## 15. SEO and Metadata
+
+- Unique title and description per public page
+- Canonical URLs
+- Open Graph metadata
+- Twitter card metadata where supported
+- Sitemap and robots directives
+- Image alt text
+- Structured data only for verified facts
+- Keep admin routes out of the sitemap and add `noindex`
+
+## 16. Performance
+
+- Prefer static generation or caching for public content
+- Revalidate or invalidate public content after admin publish/edit operations
+- Limit client-side JavaScript
+- Use responsive images
+- Lazy-load content below the fold
+- Limit font families and weights
+- Optimise hero and card images
+- Avoid excessive third-party scripts
+- Test Core Web Vitals on mobile
+
+## 17. Analytics and Privacy
+
+Analytics are disabled until approved.
+
+If approved:
+
+- Use privacy-conscious analytics
+- Minimise event data
+- Exclude form values and personal data
+- Show consent controls if required
+- Publish privacy and cookie information if applicable
+- Confirm data retention requirements
+
+## 18. Environment Variables
+
+Example names:
 
 ```text
 NEXT_PUBLIC_SITE_URL=
@@ -470,208 +532,152 @@ CONTACT_FROM_EMAIL=
 RESEND_API_KEY=
 ```
 
-Add provider variables only when the feature is implemented.
-
 Rules:
 
-- `NEXT_PUBLIC_*` variables are public and cannot contain secrets.
-- Service-role and email credentials belong in server-only environment variables.
-- Never place secrets in repository files or client bundles.
-- Define preview and production values separately in Vercel.
+- `NEXT_PUBLIC_*` values must be safe for browsers
+- Service-role, email, and provider keys stay server-only
+- Never include real values in `.env.example`
 
-## 17. Security
+## 19. Repository Structure
 
-- All traffic uses HTTPS.
-- Configure security headers in `next.config.ts` or Vercel configuration.
-- Use a restrictive Content Security Policy.
-- Sanitise or escape all submitted text before provider or database use.
-- Use parameterised database operations; never build SQL from user text.
-- Add rate limiting to public mutation endpoints.
-- Enable Supabase RLS before exposing tables.
-- Restrict repository, Vercel, Supabase, email, and domain administration.
-- Use an OTP/MFA account where supported.
-- Rotate exposed credentials immediately.
-- Run dependency vulnerability checks.
-- Do not include personal data in public analytics or error logs.
+```text
+.
+├── app/
+│   ├── layout.tsx
+│   ├── page.tsx
+│   ├── globals.css
+│   ├── about/page.tsx
+│   ├── projects/page.tsx
+│   ├── news/page.tsx
+│   ├── resources/page.tsx
+│   ├── contact/page.tsx
+│   └── admin/
+│       ├── page.tsx
+│       ├── media/page.tsx
+│       ├── leadership/page.tsx
+│       ├── projects/page.tsx
+│       ├── news/page.tsx
+│       ├── resources/page.tsx
+│       └── settings/page.tsx
+├── components/
+│   ├── layout/
+│   ├── sections/
+│   ├── ui/
+│   └── forms/
+├── content/
+├── lib/
+│   ├── supabase/
+│   ├── auth/
+│   ├── validation/
+│   ├── email/
+│   └── utils/
+├── public/
+│   └── images/brand/
+├── supabase/
+│   └── migrations/
+├── tests/
+│   ├── unit/
+│   ├── components/
+│   └── e2e/
+├── .env.example
+├── .gitignore
+├── spec.md
+├── context.md
+├── next.config.ts
+├── package.json
+└── tsconfig.json
+```
 
-## 18. Accessibility
+Keep folders focused; do not split simple MVP features into microservices or many unnecessary abstraction layers.
 
-Target WCAG 2.2 Level AA.
+## 20. Coding Conventions
 
-- Skip-to-main-content link
-- Semantic heading and landmark structure
-- One clear h1 per page
-- Logical h2/h3 hierarchy
-- Visible keyboard focus
-- Keyboard-accessible navigation and controls
-- Form labels and descriptions
-- Inline, understandable validation errors
-- Live announcements for form state changes
-- Informative alt text
-- Decorative images with empty alt attributes
-- No content conveyed only by colour
-- Reduced-motion support
-- No keyboard traps
-- Minimum 24×24 px targets; preferred 44×44 px for primary mobile controls
-- Automated and manual keyboard testing
+- Strict TypeScript; no `any`
+- PascalCase for React components
+- camelCase for variables and functions
+- kebab-case for routes and asset filenames
+- `@/` imports for internal modules
+- Tailwind for styling; no inline styles
+- CSS modules only for isolated exceptions
+- No direct DOM manipulation for normal UI behavior
+- Keep components small, but avoid premature abstraction
+- Route Handlers should delegate validation and provider logic to `lib/`
+- Use descriptive database names and migration files
 
-## 19. SEO and Social Metadata
+## 21. Testing and Quality Gates
 
-Every public page must have:
+Before merge:
 
-- Unique title
-- Unique meta description
-- Canonical URL
-- Open Graph metadata
-- Twitter card metadata where appropriate
-- One primary h1
-- Semantic content structure
-- Image alt text
+- Production build succeeds
+- TypeScript checking passes
+- ESLint and Prettier pass
+- Relevant unit/component tests pass
+- Public navigation and critical forms pass Playwright tests
+- Admin sign-in and CRUD smoke tests pass
+- RLS and role checks pass
+- Upload validation tests pass
+- Axe or equivalent accessibility scan passes with no critical issues
+- Mobile and desktop layouts are checked
+- No secrets or private data are committed
 
-Also implement:
-
-- `sitemap.xml`
-- `robots.txt`
-- Open Graph image
-- Verified organisation schema only when approved information is available
-- Canonical domain configured in Vercel
-
-Do not publish fabricated reviews, awards, statistics, founding claims, or affiliations.
-
-## 20. Analytics and Privacy
-
-Analytics are disabled until explicitly approved.
-
-If approved:
-
-- Prefer privacy-conscious analytics
-- Add consent or disclosure if applicable
-- Document cookies and trackers
-- Exclude personal form values from event payloads
-- Publish a privacy policy
-- Define a cookie policy if cookies are used
-
-## 21. Performance
-
-- Prefer static rendering and caching.
-- Serve responsive, optimised images.
-- Use `next/image` for raster assets.
-- Convert approved photographs to WebP or AVIF when appropriate.
-- Avoid client JavaScript for static sections.
-- Limit font families and font weights.
-- Preload only critical assets.
-- Avoid third-party scripts.
-- Prevent cumulative layout shift.
-- Test on constrained network and mobile devices.
-
-## 22. Testing
-
-Required:
-
-- Production build
-- TypeScript check
-- ESLint
-- Prettier check
-- Unit tests
-- Component tests
-- Playwright critical-flow tests
-- Axe accessibility checks
-- Mobile and desktop responsive checks
-
-Recommended stack:
+Recommended tools:
 
 - Vitest or Jest
 - React Testing Library
 - Playwright
-- `@axe-core/playwright` or equivalent
+- Axe integration
 - ESLint
 - Prettier
 
-Minimum critical tests:
+## 22. MVP Delivery Phases
 
-- Navigation and menu operation
-- Home/about/program routes
-- Contact form validation
-- Contact form success and provider-failure states
-- Rate-limited API behaviour
-- Mobile viewport rendering
-- Keyboard and focus behaviour
+1. Confirm approved copy and assets.
+2. Set up Next.js, Tailwind, Vercel, and Supabase.
+3. Implement the public shell and core pages.
+4. Implement Supabase Auth and protected admin layout.
+5. Implement media uploads and homepage hero settings.
+6. Implement leadership/governance CRUD.
+7. Implement projects/activities CRUD.
+8. Implement news CRUD.
+9. Implement reports/publications CRUD.
+10. Implement contact form and email handling.
+11. Add SEO metadata, sitemap, robots, and security headers.
+12. Run MVP test and accessibility review.
+13. Deploy preview, obtain approval, and deploy production.
 
-## 23. Git and Review Workflow
+## 23. Acceptance Criteria
 
-1. Create a branch from `main`.
-2. Implement one feature or focused change.
-3. Run checks locally.
-4. Open a pull request.
-5. Review copy, visual changes, accessibility, and security.
-6. Confirm Vercel preview deployment.
-7. Merge only after approval and passing checks.
-8. Vercel deploys the production branch.
+- The public MVP is complete and usable on mobile and desktop.
+- Staff can sign in securely and edit the requested content.
+- Staff can upload and replace images, including the homepage hero background.
+- Staff can manage leadership/governance, projects/activities, news, and reports/publications.
+- Published content appears publicly; unpublished and archived content do not.
+- Public users cannot access admin mutations or unpublished private data.
+- Reports download only as published public documents.
+- Upload type and size restrictions are enforced on the server.
+- Navigation has no broken internal links.
+- The official logo remains intact and legible.
+- Final public copy contains no unsupported claims or placeholder contact details.
+- Security headers and environment separation are configured.
+- Preview and production builds succeed on Vercel.
+- The MVP does not contain unapproved complex workflows or integrations.
 
-Pull requests must include:
+## 24. Open Items Requiring Confirmation
 
-- Summary
-- Testing performed
-- Screenshots for UI changes
-- Links to verified requirements or relevant files
-- Confirmed environment requirements
-- Any migration or data changes
+- Extracted, approved PDF copy
+- Official logo and final brand assets
+- Final page names and route terminology
+- Verified contact details and social links
+- Leadership/governance records and approved images
+- Projects and activities records
+- News post and publication strategy
+- Report/document file types and publication data
+- Upload limits and public/private storage policy
+- Invitation and account-provisioning process
+- Contact form delivery provider
+- Contact-inquiry retention requirement
+- Approved privacy notice and consent text
+- Production domain and DNS ownership
+- Donation requirements, if any
 
-## 24. Initial Implementation Scope
-
-Only implement:
-
-1. Repository and Next.js setup
-2. Shared navigation and footer
-3. Home page
-4. About page
-5. Programs page
-6. Get Involved page
-7. Contact page and server route
-8. SEO metadata, sitemap, and robots configuration
-9. Supabase only when a storage-backed feature is confirmed
-10. Vercel configuration and production deployment setup
-
-Do not implement:
-
-- CMS
-- Admin dashboard
-- Public content editing
-- Online donations or payments
-- News platform
-- Newsletter
-- Accounts or authentication
-- Standalone backend
-- Third-party analytics
-
-## 25. Definition of Done
-
-A task is done only when:
-
-- Requirements are addressed without unsupported additions
-- Production build and static checks pass
-- Code is formatted and free of lint/type errors
-- Relevant tests pass
-- Accessibility checks pass
-- Responsive checks pass
-- Public copy is approved
-- Official logo and brand assets are preserved
-- No secrets or private submissions are exposed
-- A Vercel preview is available for review
-- Production deployment is approved by the maintainer
-
-## 26. Open Questions
-
-Before implementation starts, confirm:
-
-- Exact extracted copy from both PDFs
-- Correct route terminology: `programs` versus `programmes`
-- Official contact details
-- Legal entity name and address
-- Approved team and leadership copy
-- Approved impact statistics
-- Whether online donations are required
-- Donation provider and compliance requirements
-- Domain ownership and DNS access
-- Final privacy-policy and data-retention requirements
-- Any further approved integrations
+No implementation, dependency installation, or repository write beyond this specification is authorised.
