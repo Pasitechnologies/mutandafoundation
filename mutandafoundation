@@ -1,0 +1,766 @@
+# Mutanda Foundation Website Specification
+
+## 1. Project Overview
+
+Create a public website for **Mutanda Foundation – Uganda** that communicates the organisation’s mission, programmes, impact, and ways to get involved.
+
+Repository:
+
+- Owner: `Pasitechnologies`
+- Repository: `mutandafoundation`
+- Description: `Empowering youths`
+- Default branch: `main`
+
+The website should be fast, mobile-first, accessible, secure, maintainable, and suitable for deployment on Vercel.
+
+## 2. Goals
+
+1. Present the foundation professionally and build trust.
+2. Clearly explain the foundation's mission, work, leadership, and impact.
+3. Make programmes, projects, reports, news, and contact options easy to find.
+4. Give authorised administrators a usable way to update the website.
+5. Provide a fast, accessible, mobile-first experience.
+6. Support low-bandwidth users through optimised media and minimal JavaScript.
+
+## 3. Confirmed Technology Stack
+
+### Frontend
+
+- Next.js App Router
+- React
+- TypeScript
+- Tailwind CSS
+- Next.js server components by default
+- Client components only for browser interactivity
+- Next.js image optimisation
+- Semantic, accessible HTML
+
+### Backend
+
+- Next.js Route Handlers for server-side operations
+- Vercel serverless deployment
+- Supabase Postgres for persistent content and form data
+- Supabase Storage for images and downloadable publications
+- Supabase Auth for administrator authentication
+- Server-side Supabase clients only
+- Transactional email provider for form delivery
+
+Do not implement custom card or payment processing unless separately approved.
+
+### Environment
+
+- GitHub source control
+- Vercel hosting
+- Local secrets in `.env.local`
+- Deployment secrets in Vercel environment variables
+- Preview deployments for pull requests
+- Production deployment from `main`
+
+## 4. Administrative Content Management
+
+An authenticated administrator must be able to update all major managed content without editing source code.
+
+### 4.1 Required Admin Features
+
+The administrator must be able to:
+
+1. Upload, replace, remove, and organise website images.
+2. Update homepage and other section hero background images.
+3. Update leadership and governance profiles.
+4. Create, edit, publish, unpublish, and archive projects and activities.
+5. Create, edit, publish, unpublish, and archive news and updates.
+6. Upload, edit metadata for, publish, unpublish, and remove reports and publications.
+7. Edit approved website copy and navigation labels.
+8. Preview changes before publication.
+9. Record changes and identify the administrator who changed or published content.
+
+### 4.2 Initial Admin Scope
+
+The minimum administrative CMS must manage:
+
+- Site settings
+- Homepage content
+- Hero content and hero background images
+- About and mission content
+- Leadership and governance
+- Projects and activities
+- News and updates
+- Reports and publications
+- General image library
+- Contact details
+
+A custom dashboard is required; repository-only editing is no longer sufficient for these content areas.
+
+### 4.3 Public CMS
+
+The public website may use content from:
+
+- Supabase database tables
+- Supabase Storage
+- Repository-managed fallback content
+
+Repository-managed content may remain as a fallback or seed, but approved CMS content must take precedence after publication.
+
+Static build-time content is permitted only for the application shell and fallback content. Managed content must be editable from the admin area.
+
+## 5. Administrator Roles
+
+Use role-based access control.
+
+### `admin`
+
+- Full access to content and users
+- Publish, unpublish, and archive content
+- Upload and replace media
+- Update site settings
+- Manage all publications and project records
+- View submissions
+- Invite or remove users if approved
+
+### `editor`
+
+- Create and edit content
+- Upload media
+- Save drafts
+- Submit content for review
+- Cannot publish unless publishing permission is separately granted
+
+### `publisher`
+
+- Edit content
+- Upload media
+- Publish or unpublish content
+- Review and publish drafts
+- Cannot manage administrator accounts unless also assigned `admin`
+
+### `viewer`
+
+- Read-only access to admin and draft content
+- No publishing or deletion permissions
+
+All authorisation decisions must be enforced server-side and with Supabase Row Level Security. UI permission hiding alone is insufficient.
+
+## 6. Authentication
+
+- Supabase Auth is required for the admin area.
+- The admin area must not be publicly indexed.
+- Use server-side session validation.
+- Protect all `/admin` routes and mutation API routes.
+- Require a verified authenticated account for CMS access.
+- Implement logout and session expiry handling.
+- Use password and account protections supported by Supabase.
+- Optional MFA should be enabled for all publishing accounts where possible.
+- Do not expose service-role credentials to browser code.
+
+## 7. Media Management
+
+### 7.1 Supported Media
+
+The administrator must be able to upload:
+
+- JPEG/JPG
+- PNG
+- WebP
+- AVIF
+- SVG only when SVG sanitisation and policy approval permit it
+- PDF for reports and publications
+
+### 7.2 Image Rules
+
+- Generate responsive image variants where practical.
+- Store upload metadata in Supabase or approved structured storage metadata.
+- Validate file type, size, and dimensions on upload.
+- Limit upload size and enforce image dimensions appropriate to the target section.
+- Use descriptive alt text for all meaningful images.
+- Decorative images require empty alt text only.
+- Preserve official logo proportions and prevent logo manipulation.
+- Never use inline styles for hero image positioning or background URLs.
+- Store hero and section background images in the media library.
+
+### 7.3 Hero Background Management
+
+Administrators must be able to:
+
+- Select an existing image from the media library.
+- Upload a replacement hero background.
+- Set the focal point or crop position.
+- Configure a mobile fallback image or crop.
+- Set the foreground overlay and contrast settings through validated, predefined options.
+- Update hero heading and supporting text without bypassing brand rules.
+- Preview the hero image and text together before publishing.
+
+The system must provide accessible fallback content if an image fails to load.
+
+## 8. Leadership and Governance
+
+Administrators must manage leadership and governance records using structured fields.
+
+Minimum leader/profile fields:
+
+- Full name
+- Role/title
+- Biography
+- Profile image
+- Display order
+- Published status
+- Optional email or public contact information
+- Optional social or professional links
+
+Governance fields may include:
+
+- Governance category
+- Body name
+- Position
+- Term or appointment period
+- Responsibility summary
+- Linked member profiles
+- Published status
+
+Rules:
+
+- Do not publish personal information without approval.
+- Profile images must have alt text.
+- Leadership records must support draft, published, and archived states.
+- Deletion must use archive or soft-delete where historical records matter.
+
+## 9. Projects and Activities
+
+The administrator must manage projects and activities with structured fields.
+
+Minimum fields:
+
+- Title
+- Slug
+- Short summary
+- Description/content
+- Project or activity category
+- Location
+- Start date
+- End date or ongoing status
+- Featured image
+- Image gallery
+- Status
+- Display order
+- Published status
+- SEO fields
+
+Status options:
+
+- Draft
+- Planned
+- Ongoing
+- Completed
+- Archived
+
+Rules:
+
+- Slugs must be unique.
+- Published programmes/projects must expose only approved public content.
+- Preserve historical records unless an authorised administrator explicitly archives or deletes them.
+- Activity dates must use explicit timezone-safe date values.
+- Location fields must not collect or expose sensitive personal locations.
+
+## 10. News and Updates
+
+Administrators must create, edit, publish, unpublish, and archive news and updates.
+
+Minimum fields:
+
+- Title
+- Slug
+- Summary
+- Body content
+- Featured image
+- Additional gallery images
+- Author
+- Publish date
+- Event date if applicable
+- Tags/categories
+- Featured status
+- Status
+- SEO fields
+
+Status options:
+
+- Draft
+- Scheduled
+- Published
+- Archived
+
+Rules:
+
+- Scheduled publishing must support timezone-safe publishing.
+- Archived posts must remain available to authorised staff where required.
+- Public routes must show published content only.
+- RSS output is optional and requires approval.
+
+## 11. Reports and Publications
+
+Administrators must manage reports and publications through the admin area.
+
+Minimum fields:
+
+- Title
+- Description or abstract
+- Publication category
+- Publication date
+- PDF or approved downloadable file
+- Cover image
+- Author or organisation
+- Language
+- Display order
+- Status
+- SEO fields
+
+Supported states:
+
+- Draft
+- Published
+- Archived
+
+Rules:
+
+- Validate uploaded PDF file type and size.
+- Scan or process uploads according to provider capability and security policy.
+- Store originals and metadata separately.
+- Do not allow public direct overwrite of existing files.
+- Provide accessible download labels.
+- Record the uploader and upload timestamp.
+- Preserve historical publication records where practical.
+
+## 12. General CMS Workflow
+
+The CMS workflow must support:
+
+- Draft
+- Review
+- Scheduled
+- Published
+- Unpublished
+- Archived
+
+Each content type must use only the states that are appropriate to its workflow.
+
+Workflow requirements:
+
+- Draft saves must not be public.
+- Preview must require authenticated access.
+- Publishing must require the `admin` or `publisher` role.
+- Editors may save drafts and submit for review.
+- Publish, unpublish, and archive actions must be audited.
+- Deletion must be role restricted and preferably soft-delete.
+- Every saved or published revision must identify the responsible user.
+
+## 13. Suggested Database Schema
+
+Use Supabase Postgres and versioned migrations.
+
+### 13.1 Profiles and roles
+
+```sql
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  full_name text,
+  email text,
+  role text not null default 'viewer'
+    check (role in ('admin', 'publisher', 'editor', 'viewer')),
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+```
+
+### 13.2 Media assets
+
+```sql
+create table public.media_assets (
+  id uuid primary key default gen_random_uuid(),
+  storage_path text not null,
+  public_url text,
+  file_name text not null,
+  mime_type text not null,
+  file_size bigint not null,
+  width integer,
+  height integer,
+  alt_text text,
+  focal_x numeric(5,4),
+  focal_y numeric(5,4),
+  uploaded_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+```
+
+### 13.3 Hero sections
+
+```sql
+create table public.heroes (
+  id uuid primary key default gen_random_uuid(),
+  page_slug text not null,
+  heading text not null,
+  subheading text,
+  background_asset_id uuid references public.media_assets(id),
+  mobile_background_asset_id uuid references public.media_assets(id),
+  focal_x numeric(5,4) not null default 0.5000,
+  focal_y numeric(5,4) not null default 0.5000,
+  overlay_mode text not null default 'none'
+    check (overlay_mode in ('none', 'light', 'dark', 'brand')),
+  status text not null default 'draft'
+    check (status in ('draft', 'published', 'archived')),
+  published_at timestamptz,
+  updated_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+```
+
+### 13.4 Leadership and governance
+
+```sql
+create table public.leadership_members (
+  id uuid primary key default gen_random_uuid(),
+  full_name text not null,
+  role text not null,
+  biography text,
+  profile_image_asset_id uuid references public.media_assets(id),
+  category text not null default 'leadership'
+    check (category in ('leadership', 'board', 'committee', 'advisor')),
+  display_order integer not null default 0,
+  status text not null default 'draft'
+    check (status in ('draft', 'published', 'archived')),
+  public_email text,
+  public_link text,
+  published_at timestamptz,
+  updated_by uuid references auth.users(id),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table public.governance_documents (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  document_asset_id uuid references public.media_assets(id) not null,
+  description text,
+  display_order integer not n## 14. API and Server Rules
+
+- Public mutation routes use `POST` under `/api/`.
+- Admin mutation routes use authenticated `/api/admin/` handlers.
+- Validate all input on the server.
+- Return consistent JSON structures.
+- Use correct HTTP status codes.
+- Never expose stack traces, SQL, credentials, or private records.
+- Apply rate limits to public write routes.
+- Protect every admin mutation and media upload route.
+- Use Row Level Security for database tables.
+- Use the Supabase service role only in server code.
+- Use honeypot fields and provider-level spam controls where appropriate.
+- Retry external email operations only with idempotency protection.
+- Revalidate or invalidate public content caches after a successful CMS publication.
+- Revoke permissions promptly when staff leave or change roles.
+
+Success shape:
+
+```json
+{
+  "ok": true,
+  "message": "Your enquiry was submitted successfully."
+}
+```
+
+Admin success shape:
+
+```json
+{
+  "ok": true,
+  "data": {}
+}
+```
+
+Error shape:
+
+```json
+{
+  "ok": false,
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Please check the highlighted fields."
+  }
+}
+```
+
+## 15. Contact Form
+
+Fields:
+
+- `name`
+- `email`
+- `subject`
+- `message`
+- `privacyAcknowledged`
+
+Optional:
+
+- `phone`
+
+Rules:
+
+- Visible labels
+- Server and client validation
+- Length limits
+- Email-format validation
+- Honeypot spam field
+- Rate limiting
+- Privacy acknowledgement where required and approved
+- Double-submit prevention
+- Clear loading, success, and error states
+- No complete personal-data payload in logs
+- No unauthenticated browser database writes
+
+## 16. Environment Variables
+
+Maintain `.env.example` with variable names only.
+
+Required categories:
+
+```text
+NEXT_PUBLIC_SITE_URL=
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_ROLE_KEY=
+CONTACT_TO_EMAIL=
+CONTACT_FROM_EMAIL=
+RESEND_API_KEY=
+```
+
+Additional approved provider variables may be added by feature.
+
+Rules:
+
+- `NEXT_PUBLIC_*` variables are public and cannot contain secrets.
+- Supabase service-role and email credentials belong in server-only variables.
+- Never place secrets in repository files or client bundles.
+- Define preview and production values separately in Vercel.
+
+## 17. Security
+
+- All traffic uses HTTPS.
+- Configure security headers in `next.config.ts` or Vercel configuration.
+- Use a restrictive Content Security Policy.
+- Sanitise or escape submitted text and rich text before provider or database use.
+- Use parameterised database operations.
+- Add rate limits to public mutation endpoints.
+- Apply Supabase RLS before exposing tables.
+- Restrict repository, Vercel, Supabase, email, and domain administration.
+- Use MFA where supported.
+- Rotate exposed credentials immediately.
+- Run dependency vulnerability checks.
+- Do not include personal data in public analytics or error logs.
+- Audit publish and admin mutations.
+
+## 18. Accessibility
+
+Target WCAG 2.2 Level AA.
+
+- Skip-to-main-content link
+- Semantic heading and landmark structure
+- One clear h1 per public page
+- Logical h2/h3 hierarchy
+- Visible keyboard focus
+- Keyboard-operable navigation and controls
+- Form labels and descriptions
+- Understandable validation errors
+- Live announcements for form state changes
+- Informative alt text
+- Decorative images with empty alt attributes
+- No content conveyed only by colour
+- Reduced-motion support
+- Minimum 24×24 px targets; preferred 44×44 px for primary mobile controls
+- Automated and manual keyboard testing
+
+The admin interface must meet the same accessibility target, including:
+
+- Keyboard-accessible media selection and upload
+- Visible validation and status messaging
+- Accessible confirmation dialogs
+- Accessible preview and publishing controls
+- Logical focus management after dialogs close or content is saved
+
+## 19. SEO and Social Metadata
+
+Every public page must have:
+
+- Unique title
+- Unique meta description
+- Canonical URL
+- Open Graph metadata
+- Relevant social card metadata
+- Semantic content structure
+- Image alt text
+
+Other requirements:
+
+- `sitemap.xml`
+- `robots.txt`
+- Open Graph image
+- Verified organisation or article schema only when facts are available
+- Canonical domain configured in Vercel
+- Do not publish fabricated reviews, awards, founding claims, or affiliations
+
+CMS-generated routes must set canonical URLs and metadata from approved fields.
+
+## 20. Analytics and Privacy
+
+Analytics is disabled until explicitly approved.
+
+If approved:
+
+- Prefer privacy-conscious analytics.
+- Add consent or disclosure if applicable.
+- Document cookies and trackers.
+- Exclude personal form values from event payloads.
+- Publish a privacy policy.
+- Define a cookie policy if cookies are used.
+
+## 21. Performance
+
+- Prefer static rendering and caching.
+- Serve responsive, optimised images.
+- Use `next/image` for raster assets.
+- Convert approved photographs to WebP or AVIF when appropriate.
+- Avoid client JavaScript for static sections.
+- Limit font families and font weights.
+- Preload only critical assets.
+- Avoid third-party scripts.
+- Prevent cumulative layout shift.
+- Test on constrained networks and mobile devices.
+- Optimise admin image previews and publication data without exposing private details.
+
+## 22. Testing
+
+Required:
+
+- Production build
+- TypeScript check
+- ESLint
+- Prettier check
+- Unit tests
+- Component tests
+- Playwright critical-flow tests
+- Axe accessibility checks
+- Mobile and desktop responsive checks
+
+Recommended stack:
+
+- Vitest or Jest
+- React Testing Library
+- Playwright
+- `@axe-core/playwright` or equivalent
+- ESLint
+- Prettier
+
+Minimum critical tests:
+
+- Public navigation and mobile menu
+- Public content routes
+- Contact form validation
+- Contact success and provider-failure states
+- Authenticated admin login and logout
+- Role-authorised versus unauthorized admin route access
+- Media upload validation and replacement
+- Hero image selection and preview
+- Leadership, project, news, and publication create/edit/publish/archive flows
+- Storage and RLS behaviour
+- Public pages showing only published content
+- Keyboard and focus behaviour
+- Mobile viewport rendering
+
+## 23. Git and Review Workflow
+
+1. Create a branch from `main`.
+2. Implement one feature or focused change.
+3. Run local checks.
+4. Open a pull request.
+5. Review copy, visual changes, accessibility, security, and content correctness.
+6. Confirm Vercel preview deployment.
+7. Merge only after approval and passing checks.
+8. Vercel deploys the production branch.
+
+Pull requests must include:
+
+- Summary
+- Testing performed
+- Screenshots for UI changes
+- Links to requirements or relevant files
+- Confirmed environment requirements
+- Migration or data changes
+
+## 24. Initial and Expanded Implementation Scope
+
+### Initial public implementation
+
+1. Repository and Next.js setup
+2. Shared navigation and footer
+3. Home page
+4. About page
+5. Programs page
+6. Get Involved page
+7. Contact page and server route
+8. SEO metadata, sitemap, and robots configuration
+9. Responsive and accessibility validation
+10. Vercel preview and production setup
+
+### Admin CMS implementation
+
+The implementation must include a custom authenticated admin/CMS interface providing:
+
+- Dashboard
+- Site settings
+- Media/image library
+- Hero/background image management
+- Leadership and governance management
+- Projects and activities management
+- News and updates management
+- Reports and publications management
+- Draft and publish workflow
+- Optional scheduled publishing
+- User and role management
+- Activity or change audit view
+
+## 25. Acceptance Criteria
+
+- Production build succeeds with no blocking lint or type errors.
+- All navigation works and there are no broken internal links.
+- Pages are usable at 320 px and standard desktop widths.
+- Approved content is represented without unsupported additions.
+- Images use appropriate formats and dimensions.
+- Official logo artwork remains intact and legible.
+- All forms validate and handle success/failure correctly.
+- Public pages have titles, descriptions, social metadata, and canonical URLs.
+- Submission secrets remain server-side.
+- Admin authentication and role permissions work correctly.
+- Administrators can update each managed content type through the admin interface.
+- Published image changes, hero changes, and CMS content appear on public pages.
+- Draft content is inaccessible publicly.
+- Uploaded files are validated and stored safely.
+- Vercel preview and production deployments are available.
+
+## 26. Open Questions
+
+Before implementation, confirm:
+
+- Exact extracted copy from both PDF documents
+- Correct route terminology: `programmes` versus `programs`
+- Official contact details
+- Legal entity name and address
+- Approved team and leadership copy
+- Verified impact statistics
+- Whether online donations are required
+- Donation provider and compliance requirements
+- Domain ownership and DNS access
+- Privacy policy and data-retention requirements
+- MFA and account invitation process
+- Admin approval workflow between editor and publisher
+- Maximum upload sizes and supported media policies
+- Whether scheduled publishing is required
+
+No implementation, dependency installation, or repository write beyond this specification is authorised.
