@@ -12,7 +12,7 @@ export default function AboutPage() {
     <PublicShell>
       <PageIntro eyebrow="Our Foundation" title="About Us" />
       <ContentContainer>
-        <p class="lead text-slate-700">
+        <p className="lead text-slate-700">
           Approved history, mission, vision, values, leadership, and governance information will appear here.
         </p>
       </ContentContainer>
