@@ -15,9 +15,13 @@
   <header class="site-header" data-site-header></header>
   <main id="main-content">
     <section class="page-hero"><div class="container"><h1>Reports &amp; Publications</h1><p>Approved annual reports, policies, plans and publications.</p></div></section>
-    <section class="section"><div class="container"><div class="empty-state"><h2>No publications available yet</h2><p>Final authorised reports and publications will be listed here.</p></div></div></section>
+    <section class="section"><div class="container">
+      <div class="filter-bar" id="resource-filters" aria-label="Filter publications"></div>
+      <div id="resources-list" data-loading-state><div class="loading-state" role="status"><span class="spinner" aria-hidden="true"></span><span>Loading reports and publications…</span></div></div>
+    </div></section>
   </main>
   <footer class="site-footer" data-site-footer></footer>
   <script type="module" src="js/layout.js"></script>
+  <script type="module" src="js/resources.js"></script>
 </body>
 </html>
